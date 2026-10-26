@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+
+  # Servicio de base de datos MongoDB
+  mongodb:
+    image: mongo:7
+    container_name: mongodb
+
+    # Almacenamiento persistente de datos
+    volumes:
+      - mongodb_data:/data/db
+
+    # Red privada de comunicación
+    networks:
+      - fintech-network
+
+  # Servicio Backend desarrollado en Node.js
+  backend:
+    build:
+      context: ./backend
+
+    container_name: backend
+
+    # Variables de entorno utilizadas por la aplicación
+    environment:
+      MONGO_URI: mongodb://mongodb:27017/mern_todo
+      PORT: 5000
+
+    # Dependencia del servicio de base de datos
+    depends_on:
+      - mongodb
+
+    networks:
+      - fintech-network
+
+  # Servicio Frontend desarrollado con React y Vite
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: frontend
+
+    # Publicación del sitio web
+    ports:
+      - "80:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - fintech-network
+
+# Definición de volumen persistente
+volumes:
+  mongodb_data:
+
+# Definición de red personalizada
+networks:
+  fintech-network:
+    driver: bridge
